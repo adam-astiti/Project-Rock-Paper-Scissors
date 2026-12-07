@@ -1,59 +1,63 @@
 /*
- Create rock papper scisor game with console
- no gui, no dom 
- */
-// brain storming
-// 1. create function that get human input and return human choice. maybe we can use window.promt()
-// 2. create function that get computer input (maybe Math random and convert random result into string then return it)
-// 3. create function that calculate human input vs computer input
-// 4. create conditional that do action. what happen if win and lose (add score)
-// 5. ow we need score variable for computer and human
-// 6. we also need function to play the round
-// 7. need function to play the game for 5 round
-// 8. another function to calculate the score and print entire result
-//
-//
-// logic sequence
-// 1. create human and computer score variable
+ Brain storming 
+ ok so basicaly this is rock paper scissor game
+ 1. user need to choose by clicking the button
+
+in this part maybe we can use event delegation. so we assign event listener and 
+then mapping the target button and save the value of human choice 
+for this action we need to update function getHumanInput.
+
+we already have function that calculate computer choice 
+then put those choice in evaluation function that we already have
+update the score but dont show it yet 
+
+ 2. description panel should show user choice vs computer choice
+ need to create visual representative for the choice.
+ for this we need to create class that represent those choice.
+ make the class estetique with animation
+ then create div element and asign to those class and append to the description panel
+
+ after few seccond delete the visual and then anounce the result and show scores
+ with text 
+
+ 3. anounce who is won the round
+ 4. then start another round
+  after anounce then start another round by clicking the button, clear the visual to start
+ 5. then after 5 round the game end then show the end result
+
+ 6. announce the winner
+ 
+*/
+
+// 1 create variables
 let human_score = 0;
 let computer_score = 0;
-// 2. create function to get human input and then create another function to calculate computer input
-//
-// for human
-// use prompt()
-// we need to make sure that the input is clean (no typo)
-// need to create string data cleaning
-// need to create loop if the input still wrong to ask the user to input again
+let round_number = 0;
+const btnScissor = document.getElementById("scissor") as HTMLButtonElement;
+const btnRock = document.getElementById("rock") as HTMLButtonElement;
+const btnPaper = document.getElementById("paper") as HTMLButtonElement;
+const btnContainer = document.getElementById(
+  "button_container",
+) as HTMLDivElement;
+
+const roundContainer = document.getElementById("round") as HTMLDivElement;
+
+const descriptionPanel = document.getElementById("descriptionPanel");
+
 const choice = ["rock", "paper", "scisor"];
 
-function getHumanInput() {
+btnContainer.addEventListener("click", (event) => {
+  let humanChoice = getHumanInput(event);
+  let computerChoice = getComputerInput();
+  let Result = evaluate_choice(humanChoice, computerChoice);
+});
+
+function getHumanInput(event: PointerEvent) {
   //get input
   //cleaning and evaluation
-  let input_result = null;
-
-  while (!input_result) {
-    let the_input = prompt("choose rock paper scisor");
-    input_result = input_cleaner(the_input);
-  }
-  console.log(`Human: ${input_result}`);
+  let input_result = event.target.id;
   return input_result;
 }
-
-function input_cleaner(input: string | null): string | null {
-  if (!input) return null;
-  const clean_input = input.trim().toLowerCase();
-  if (choice.includes(clean_input)) {
-    return clean_input;
-  } else {
-    return null;
-  }
-}
-
-//
-// for computer
-// create array of string rock papper scisor
-// create function with Math.random and also floor that return value 1-3 or 0-2.
-// use this numeric value to index the array and use that value as computer choice
 
 function getComputerInput(): string {
   let choice_number = Math.floor(Math.random() * 3);
@@ -61,10 +65,6 @@ function getComputerInput(): string {
   console.log(`Computer: ${the_input}`);
   return the_input;
 }
-
-// 3. function human vs computer input
-// maybe we need switch that evaluate condition
-// then if human win add 1 to human score then also do the same thing for computer
 
 function evaluate_choice(human: string, computer: string) {
   if (human == computer) return "draw";
@@ -83,7 +83,7 @@ function evaluate_choice(human: string, computer: string) {
       return "lose";
   }
 }
-function evaluate_and_update_score(input: string) {
+function evaluate_and_action(input: string) {
   if (input == "win") {
     human_score = human_score + 1;
     console.log("You are win!");
@@ -96,17 +96,19 @@ function evaluate_and_update_score(input: string) {
     console.log("draw");
     window.alert("draw");
   }
+  round_number = round_number + 1;
+  roundContainer.textContent = `Round: ${round_number}`;
 }
 
 // 4. create function to play one round
 // call gethumaninput() call getcominput() assingn each of those into separate variable
 // use those result in human vs computer function
 
-function playround() {
-  let human_input = getHumanInput();
+function playround(event) {
+  let human_input = getHumanInput(event);
   let computer_input = getComputerInput();
   let evaluate_result = evaluate_choice(human_input, computer_input);
-  evaluate_and_update_score(evaluate_result);
+  evaluate_and_action(evaluate_result);
   console.log(`human score: ${human_score}`);
   console.log(`computer score: ${computer_score}`);
 }
@@ -150,4 +152,32 @@ function startPlay() {
   scoreEval();
 }
 
-startPlay();
+// create function that create description image
+//
+const DesContainer = document.querySelector(".DesContainer");
+const DesPanel = document.getElementById("descriptionPanel");
+let new_container = DesContainer?.cloneNode(true);
+
+function createDesImage(human_Choice: string, computer_Choice: string) {
+  let icon = {
+    rock: "🪨",
+    paper: "🧻",
+    scissor: "✂️",
+  };
+  let newContainer_human = DesContainer.cloneNode(true);
+  newContainer_human.querySelector("button").textContent = icon[human_Choice];
+  newContainer_human.querySelector("p").textContent = human_Choice;
+
+  let vs = document.createElement("p");
+  vs.textContent = "vs";
+  vs.classList.add("vs");
+
+  let newContainer_computer = DesContainer.cloneNode(true);
+  newContainer_computer.querySelector("button").textContent =
+    icon[computer_Choice];
+  newContainer_computer.querySelector("p").textContent = computer_Choice;
+
+  DesContainer?.appendChild(newContainer_human);
+  DesContainer?.appendChild(vs);
+  DesContainer?.appendChild(newContainer_computer);
+}

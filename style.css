@@ -1,0 +1,68 @@
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
+
+body {
+  background-color: #18181b;
+  display: flex;
+  font-family: fredoka;
+  flex-direction: column;
+  align-items: center;
+  height: 100vh;
+  color: #f8fafc;
+  gap: 30px;
+}
+h1 {
+  color: #facc15;
+  font-size: 3rem;
+}
+
+#button_container {
+  display: flex;
+  flex-direction: row;
+  width: 60vw;
+  justify-content: space-around;
+  text-align: Center;
+  font-weight: bold;
+  font-size: 2rem;
+}
+button {
+  width: 100px;
+  height: 100px;
+  border: none;
+  border-radius: 50px;
+  font-size: 3rem;
+  margin: 0;
+  background-color: #fffbeb;
+}
+
+#button_container p {
+  margin: 0;
+}
+#button_container div {
+  transition: ease 0.2s;
+}
+#button_container div:hover {
+  transform: scale(1.1);
+}
+#button_container div:active {
+  transform: scale(0.95);
+}
+
+#descriptionPanel {
+  display: flex;
+  border: solid 5px darkgoldenrod;
+  width: 60vw;
+  height: 300px;
+  border-radius: 10px;
+  background-color: #facc15;
+  justify-content: center;
+  align-items: center;
+}
+.DesContainer {
+  font-size: 2rem;
+  color: black;
+  font-family: fredoka;
+  font-weight: bold;
+}
+.DesContainer p {
+  margin: 0;
+}
