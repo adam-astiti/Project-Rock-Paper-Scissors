@@ -44,13 +44,21 @@ const roundContainer = document.getElementById("round") as HTMLDivElement;
 
 const descriptionPanel = document.getElementById("descriptionPanel");
 
-const choice = ["rock", "paper", "scisor"];
+const choice = ["rock", "paper", "scissor"];
 
-btnContainer.addEventListener("click", (event) => {
+btnContainer.addEventListener("click", async (event) => {
   let humanChoice = getHumanInput(event);
   let computerChoice = getComputerInput();
   let Result = evaluate_choice(humanChoice, computerChoice);
+  update_score(Result);
+  createDesImage(humanChoice, computerChoice);
+  await delay(1000);
+  winOrLose(Result);
 });
+
+function delay(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function getHumanInput(event: PointerEvent) {
   //get input
@@ -69,87 +77,35 @@ function getComputerInput(): string {
 function evaluate_choice(human: string, computer: string) {
   if (human == computer) return "draw";
   switch (true) {
-    case human == "rock" && computer == "scisor":
+    case human == "rock" && computer == "scissor":
       return "win";
     case human == "rock" && computer == "paper":
       return "lose";
     case human == "paper" && computer == "rock":
       return "win";
-    case human == "paper" && computer == "scisor":
+    case human == "paper" && computer == "scissor":
       return "lose";
-    case human == "scisor" && computer == "paper":
+    case human == "scissor" && computer == "paper":
       return "win";
-    case human == "scicor" && computer == "rock":
+    case human == "scissor" && computer == "rock":
       return "lose";
   }
 }
-function evaluate_and_action(input: string) {
+
+function update_score(input: string) {
+  const human_score_text = document.getElementById("humanScore");
+  const computer_score_text = document.getElementById("computerScore");
+  const round_text = document.getElementById("round");
   if (input == "win") {
     human_score = human_score + 1;
-    console.log("You are win!");
-    window.alert("you are win!");
+    human_score_text.textContent = `Your Score: ${human_score}`;
   } else if (input == "lose") {
     computer_score = computer_score + 1;
-    console.log("You lose!");
-    window.alert("You are lose!");
+    computer_score_text.textContent = `Computer Score: ${computer_score}`;
   } else if (input == "draw") {
-    console.log("draw");
-    window.alert("draw");
   }
   round_number = round_number + 1;
-  roundContainer.textContent = `Round: ${round_number}`;
-}
-
-// 4. create function to play one round
-// call gethumaninput() call getcominput() assingn each of those into separate variable
-// use those result in human vs computer function
-
-function playround(event) {
-  let human_input = getHumanInput(event);
-  let computer_input = getComputerInput();
-  let evaluate_result = evaluate_choice(human_input, computer_input);
-  evaluate_and_action(evaluate_result);
-  console.log(`human score: ${human_score}`);
-  console.log(`computer score: ${computer_score}`);
-}
-
-// 5. create function that play round in certain amount of time
-// just get number parameter to call playoneround function in certain amount of time
-// use forloop to achieve this
-// then console.log the result()
-//
-function roundNum() {
-  let num = prompt("how many round you want to play?: ");
-  num = Number(num);
-  while (Number.isNaN(num)) {
-    num = prompt("how many round you want to play?: ");
-    num = Number(num);
-    console.log(num);
-  }
-  if (typeof num == "number") {
-    return num;
-  } else return 0;
-}
-
-function scoreEval() {
-  if (human_score > computer_score) {
-    window.alert("The Game is End: You are win the game!");
-  } else if (human_score < computer_score) {
-    window.alert("The Game is End: You are lose the game!");
-  } else {
-    window.alert("The game is End: The score is equal!");
-  }
-
-  window.alert(
-    `Here is the result\nHuman Score: ${human_score}\nComputer Score: ${computer_score}`,
-  );
-}
-function startPlay() {
-  let round_number = roundNum();
-  for (let steps = 0; steps < round_number; steps++) {
-    playround();
-  }
-  scoreEval();
+  round_text.textContent = `Round: ${round_number}`;
 }
 
 // create function that create description image
@@ -158,26 +114,63 @@ const DesContainer = document.querySelector(".DesContainer");
 const DesPanel = document.getElementById("descriptionPanel");
 let new_container = DesContainer?.cloneNode(true);
 
+function clearTemp() {
+  let temp = document.querySelectorAll(".temp");
+  temp.forEach((x) => x.remove());
+}
+
 function createDesImage(human_Choice: string, computer_Choice: string) {
   let icon = {
     rock: "🪨",
     paper: "🧻",
     scissor: "✂️",
   };
+  clearTemp();
   let newContainer_human = DesContainer.cloneNode(true);
   newContainer_human.querySelector("button").textContent = icon[human_Choice];
-  newContainer_human.querySelector("p").textContent = human_Choice;
+  newContainer_human.querySelector("p").textContent = "You";
+  newContainer_human.style.display = "flex";
+  newContainer_human.style.flexDirection = "column";
+  newContainer_human.style.alignItems = "center";
+  newContainer_human.classList.add("temp");
 
   let vs = document.createElement("p");
   vs.textContent = "vs";
-  vs.classList.add("vs");
+  vs.classList.add("vs", "temp");
 
   let newContainer_computer = DesContainer.cloneNode(true);
   newContainer_computer.querySelector("button").textContent =
     icon[computer_Choice];
-  newContainer_computer.querySelector("p").textContent = computer_Choice;
+  newContainer_computer.querySelector("p").textContent = "Computer";
+  newContainer_computer.style.display = "flex";
+  newContainer_computer.style.flexDirection = "column";
+  newContainer_computer.style.alignItems = "center";
+  newContainer_computer.classList.add("temp");
 
-  DesContainer?.appendChild(newContainer_human);
-  DesContainer?.appendChild(vs);
-  DesContainer?.appendChild(newContainer_computer);
+  DesPanel.appendChild(newContainer_human);
+  DesPanel.appendChild(vs);
+  DesPanel.appendChild(newContainer_computer);
+}
+
+async function winOrLose(winoflose: string) {
+  clearTemp();
+  let winOrLose = document.createElement("p");
+  let withyou = "You ";
+  if (winoflose == "draw") {
+    withyou = "";
+  }
+  winOrLose.textContent = `${withyou}${winoflose}`;
+  winOrLose.classList.add("vs", "temp");
+  winOrLose.style.textAlign = "center";
+  DesPanel?.appendChild(winOrLose);
+  if (round_number >= 5) {
+    await delay(1000);
+    if (human_score > computer_score) {
+      winOrLose.textContent = "The Game is End: You win the game!";
+    } else if (human_score < computer_score) {
+      winOrLose.textContent = "The Game is End: You lose the game!";
+    } else {
+      winOrLose.textContent = "The game is End: The score is equal!";
+    }
+  }
 }
